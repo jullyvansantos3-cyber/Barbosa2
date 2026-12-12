@@ -17,9 +17,11 @@ jobs:
           java-version: 17
       - name: Preparar app
         run: |
-          unzip -q jullynbr-iptv.zip
+          mkdir src
+          unzip -q jullynbr2.zip -d src
+          D=$(dirname "$(find src -name index.html | head -1)")
           mkdir -p cap/www
-          cp -r jullynbr/* cap/www/
+          cp -r "$D"/* cap/www/
           rm -f cap/www/sw.js cap/www/LEIA-ME.txt
       - name: Criar projeto Android
         working-directory: cap
@@ -31,29 +33,4 @@ jobs:
             "appId": "com.jullynbr.iptv",
             "appName": "jullynbr IPTV",
             "webDir": "www",
-            "server": { "androidScheme": "http", "cleartext": true },
-            "plugins": { "CapacitorHttp": { "enabled": true } },
-            "android": { "allowMixedContent": true }
-          }
-          EOF
-          npx cap add android
-          npx cap sync android
-      - name: Colocar o icone do gato
-        working-directory: cap/android/app/src/main/res
-        run: |
-          rm -rf mipmap-anydpi-v26
-          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            n=${d%%:*}; s=${d##*:}
-            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
-              convert ../../../../../www/icon-512.png -resize ${s}x${s} mipmap-$n/$f.png
-            done
-          done
-      - name: Compilar APK
-        working-directory: cap/android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: jullynbr-iptv-apk
-          path: cap/android/app/build/outputs/apk/debug/app-debug.apk
+            "server": { "androidSchem
